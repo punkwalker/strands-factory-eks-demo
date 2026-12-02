@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # Point this at your own copy of the repository.
+    repoURL: https://github.com/punkwalker/strands-factory-eks-demo.git
+    targetRevision: main
+    path: chart/orders
+    helm:
+      releaseName: orders
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

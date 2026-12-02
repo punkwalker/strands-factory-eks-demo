@@ -1,0 +1,15 @@
+replicaCount: 1
+
+image:
+  # Set to your own ECR repository, for example
+  # <ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/orders
+  repository: orders
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  # ClusterIP only. Reach it with kubectl port-forward.
+  port: 80
+  targetPort: 8080
+
+resources: {}
