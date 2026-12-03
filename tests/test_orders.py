@@ -51,3 +51,9 @@ def test_rejects_zero_quantity() -> None:
     cart = {"items": [{"sku": "mug", "quantity": 0, "unit_price": 1200, "weight": 400}]}
     response = client.post("/orders", json=cart)
     assert response.status_code == 422
+
+
+def test_rejects_empty_cart() -> None:
+    response = client.post("/orders", json={"items": []})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "items"]
