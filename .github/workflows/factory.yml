@@ -1,0 +1,32 @@
+# Starts Strands Factory when the owner comments "/factory <request>" on an issue.
+# The job runs only for the repository owner, members and collaborators, and only when the
+# comment starts with /factory. The agent's own replies never start with it, so they start no run.
+name: Strands Factory
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  id-token: write
+concurrency:
+  group: factory-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  on-comment:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      contains(fromJSON('["punkwalker"]'), github.actor) &&
+      github.event.comment.user.type != 'Bot' &&
+      startsWith(github.event.comment.body, '/factory')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: strands-agents/devtools/strands-factory/action@49a05764a8d3e55c4bb29694b454e8b0091f35aa
+        with:
+          url: ${{ vars.STRANDS_FACTORY_URL }}
+          wait: "true"
+          prompt: |
+            The owner sent a /factory command on this item. Read the item and its latest
+            comment with your GitHub tool, then do what the command asks. For a bug fix,
+            write a test that fails on the base branch first, then fix the bug, then open
+            one pull request that contains both. Post one comment with the result.
+            Never start a comment with the text /factory.
