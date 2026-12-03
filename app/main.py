@@ -22,7 +22,7 @@ class Item(BaseModel):
 
 
 class Cart(BaseModel):
-    items: list[Item]
+    items: list[Item] = Field(min_length=1)
 
 
 class Order(BaseModel):
